@@ -2,6 +2,8 @@
 <catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
     <uri id="Imports Wizard Entry" name="http://purl.obolibrary.org/obo/doid/releases/2026-09-30/doid.owl" uri="doid.owl"/>
     <group id="Folder Repository, directory=, recursive=true, Auto-Update=true, version=2" prefer="public">
-        <uri id="Automatically generated entry, Timestamp=1793058604416" name="http://purl.obolibrary.org/obo/doid.owl" uri="doid.owl"/>
+        <uri id="Automatically generated entry, Timestamp=1796517003854" name="duplicate:http://uvic.ca/hinf572/clinicue-triage" uri="clinical-triage.xml"/>
+        <uri id="Automatically generated entry, Timestamp=1796517003854" name="duplicate:http://uvic.ca/hinf572/clinicue-triage" uri="doid.owl"/>
+        <uri id="Automatically generated entry, Timestamp=1796517003854" name="http://www.semanticweb.org/alinatkachenko/ontologies/2026/9/untitled-ontology-5/" uri="HINF_572_Proposal.rdf"/>
     </group>
 </catalog>

@@ -1,0 +1,621 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://uvic.ca/hinf572/clinicue-triage#"
+     xml:base="http://uvic.ca/hinf572/clinicue-triage"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:obo="http://purl.obolibrary.org/obo/"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+     xmlns:terms="http://purl.org/dc/terms/">
+
+    <owl:Ontology rdf:about="http://uvic.ca/hinf572/clinicue-triage">
+        <owl:versionIRI rdf:resource="http://uvic.ca/hinf572/clinicue-triage/1.0"/>
+        <dc:title xml:lang="en">Trauma-Informed Semantic Triage Ontology for Sub-Optimal SSRI Response</dc:title>
+        <dc:creator>Alina Tkachenko</dc:creator>
+        <dc:description xml:lang="en">An OWL 2 DL and DL-Safe SWRL clinical knowledge representation model bridging DOID, HPO, OAE, RxNorm, and IAO/LOINC to gate SSRI pseudo-resistance and select safe, low-burden pre-visit differential inquiry items in primary care.</dc:description>
+        <terms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    </owl:Ontology>
+
+    <!-- =======================================================================
+         OBJECT PROPERTIES
+         ======================================================================= -->
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#undergoesTreatment">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:label xml:lang="en">undergoes treatment</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a patient to an N-ary clinical treatment episode.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#prescribesMedication">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Medication"/>
+        <rdfs:label xml:lang="en">prescribes medication</rdfs:label>
+        <rdfs:comment xml:lang="en">Associates a treatment episode with the administered pharmacological agent.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#hasClinicalOutcome">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalOutcome"/>
+        <rdfs:label xml:lang="en">has clinical outcome</rdfs:label>
+        <rdfs:comment xml:lang="en">Records the observed therapeutic response of a treatment episode.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#hasAdherence">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#AdherenceStatus"/>
+        <rdfs:label xml:lang="en">has adherence status</rdfs:label>
+        <rdfs:comment xml:lang="en">Captures verified medication adherence during a treatment episode to exclude pseudo-resistance.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#presentsPhenotype">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:label xml:lang="en">presents phenotype</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a patient to an observed clinical symptom, phenotype, or adverse drug event.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#indicatesCondition">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Condition"/>
+        <rdfs:label xml:lang="en">indicates differential condition</rdfs:label>
+        <rdfs:comment xml:lang="en">Maps a clinical phenotype or adverse reaction to its candidate differential diagnosis or etiology.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#iao_evaluates">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:label xml:lang="en">evaluates phenotype</rdfs:label>
+        <rdfs:comment xml:lang="en">Aligned with IAO is_about relation linking a LOINC/validated questionnaire item to the clinical phenotype it probes.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#recommendsInquiry">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <rdfs:range rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <rdfs:label xml:lang="en">recommends inquiry item</rdfs:label>
+        <rdfs:comment xml:lang="en">Materialized by DL-Safe SWRL inference to surface trauma-safe pre-visit inquiry items.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- =======================================================================
+         DATA PROPERTIES
+         ======================================================================= -->
+
+    <owl:DatatypeProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#hasDurationWeeks">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has duration in weeks</rdfs:label>
+        <rdfs:comment xml:lang="en">Duration of continuous pharmacotherapy exposure in weeks.</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#hasSensitivityTier">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has trauma sensitivity tier</rdfs:label>
+        <rdfs:comment xml:lang="en">Ordinal trauma sensitivity classification (1 = somatic/neutral, 2 = behavioral proxy, 3 = direct trauma narrative trigger blocked from pre-visit screening).</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="http://uvic.ca/hinf572/clinicue-triage#hasSymptomDegree">
+        <rdfs:domain rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has phenotype connectivity degree</rdfs:label>
+        <rdfs:comment xml:lang="en">Cross-condition graph degree used to prune non-specific hub symptoms (deg &gt;= 4).</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <!-- =======================================================================
+         CLASSES (TBOX)
+         ======================================================================= -->
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient">
+        <rdfs:label xml:lang="en">Patient</rdfs:label>
+        <rdfs:comment xml:lang="en">An individual receiving primary care consultation.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode">
+        <rdfs:label xml:lang="en">Treatment Episode</rdfs:label>
+        <rdfs:comment xml:lang="en">N-ary reified clinical context encapsulating medication, duration, adherence, and therapeutic outcome.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#EarlyTreatmentFailureEpisode">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#prescribesMedication"/>
+                        <owl:someValuesFrom rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SSRI"/>
+                    </owl:Restriction>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasClinicalOutcome"/>
+                        <owl:someValuesFrom rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InadequateResponse"/>
+                    </owl:Restriction>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasAdherence"/>
+                        <owl:someValuesFrom rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ConfirmedAdherent"/>
+                    </owl:Restriction>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasDurationWeeks"/>
+                        <owl:someValuesFrom>
+                            <rdfs:Datatype>
+                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                                <owl:withRestrictions rdf:parseType="Collection">
+                                    <rdf:Description>
+                                        <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</xsd:minInclusive>
+                                    </rdf:Description>
+                                </owl:withRestrictions>
+                            </rdfs:Datatype>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <rdfs:label xml:lang="en">Early Treatment Failure Episode</rdfs:label>
+        <rdfs:comment xml:lang="en">A treatment episode demonstrating inadequate response after at least 4 weeks of adherent SSRI therapy.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#EligibleTriagePatient">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#undergoesTreatment"/>
+                        <owl:someValuesFrom rdf:resource="http://uvic.ca/hinf572/clinicue-triage#EarlyTreatmentFailureEpisode"/>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <rdfs:label xml:lang="en">Eligible Triage Patient</rdfs:label>
+        <rdfs:comment xml:lang="en">A patient undergoing an EarlyTreatmentFailureEpisode who qualifies for differential pre-visit inquiry.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#AdherenceStatus">
+        <rdfs:label xml:lang="en">Adherence Status</rdfs:label>
+        <rdfs:comment xml:lang="en">Verification state of patient compliance with prescribed therapy.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#ConfirmedAdherent">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#AdherenceStatus"/>
+        <rdfs:label xml:lang="en">Confirmed Adherent</rdfs:label>
+        <rdfs:comment xml:lang="en">Verified adequate medication intake ruling out non-adherence pseudo-resistance.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#ClinicalOutcome">
+        <rdfs:label xml:lang="en">Clinical Outcome</rdfs:label>
+        <rdfs:comment xml:lang="en">Therapeutic response category following a pharmacotherapy trial.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#InadequateResponse">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalOutcome"/>
+        <rdfs:label xml:lang="en">Inadequate Response</rdfs:label>
+        <rdfs:comment xml:lang="en">Sub-optimal symptom reduction (&lt;25% PHQ-9 improvement) per CANMAT criteria.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#Medication">
+        <rdfs:label xml:lang="en">Medication</rdfs:label>
+        <rdfs:comment xml:lang="en">Pharmacological substance mapped to RxNorm concepts.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#SSRI">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Medication"/>
+        <rdfs:label xml:lang="en">Selective Serotonin Reuptake Inhibitor (SSRI)</rdfs:label>
+        <rdfs:comment xml:lang="en">First-line serotonergic antidepressant class.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Sertraline">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SSRI"/>
+        <rdfs:label xml:lang="en">Sertraline (RxNorm:36437)</rdfs:label>
+        <rdfs:comment xml:lang="en">SSRI agent corresponding to RxNorm concept 36437.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Escitalopram">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SSRI"/>
+        <rdfs:label xml:lang="en">Escitalopram (RxNorm:321988)</rdfs:label>
+        <rdfs:comment xml:lang="en">SSRI agent corresponding to RxNorm concept 321988.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Fluoxetine">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SSRI"/>
+        <rdfs:label xml:lang="en">Fluoxetine (RxNorm:4493)</rdfs:label>
+        <rdfs:comment xml:lang="en">SSRI agent corresponding to RxNorm concept 4493.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Citalopram">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SSRI"/>
+        <rdfs:label xml:lang="en">Citalopram (RxNorm:2556)</rdfs:label>
+        <rdfs:comment xml:lang="en">SSRI agent corresponding to RxNorm concept 2556.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#Condition">
+        <rdfs:label xml:lang="en">Clinical Condition</rdfs:label>
+        <rdfs:comment xml:lang="en">Disease or disorder entity aligned with Human Disease Ontology (DOID).</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://purl.obolibrary.org/obo/DOID_1596">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Condition"/>
+        <rdfs:isDefinedBy rdf:resource="http://purl.obolibrary.org/obo/doid.owl"/>
+        <rdfs:label xml:lang="en">major depressive disorder</rdfs:label>
+        <rdfs:comment xml:lang="en">MIREOT reference to DOID:1596 representing unipolar major depressive disorder.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://purl.obolibrary.org/obo/DOID_3312">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Condition"/>
+        <rdfs:isDefinedBy rdf:resource="http://purl.obolibrary.org/obo/doid.owl"/>
+        <rdfs:label xml:lang="en">bipolar disorder</rdfs:label>
+        <rdfs:comment xml:lang="en">MIREOT reference to DOID:3312 (covering Bipolar II spectrum differential).</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://purl.obolibrary.org/obo/DOID_2055">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Condition"/>
+        <rdfs:isDefinedBy rdf:resource="http://purl.obolibrary.org/obo/doid.owl"/>
+        <rdfs:label xml:lang="en">post-traumatic stress disorder</rdfs:label>
+        <rdfs:comment xml:lang="en">MIREOT reference to DOID:2055 representing trauma-related hyperarousal and intrusion pathology.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype">
+        <rdfs:label xml:lang="en">Clinical Phenotype</rdfs:label>
+        <rdfs:comment xml:lang="en">Observable clinical sign, symptom, or adverse event aligned with HPO, SNOMED CT, and OAE.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#SpecificDifferentialPhenotype">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasSymptomDegree"/>
+                        <owl:someValuesFrom>
+                            <rdfs:Datatype>
+                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                                <owl:withRestrictions rdf:parseType="Collection">
+                                    <rdf:Description>
+                                        <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</xsd:maxInclusive>
+                                    </rdf:Description>
+                                </owl:withRestrictions>
+                            </rdfs:Datatype>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:label xml:lang="en">Specific Differential Phenotype</rdfs:label>
+        <rdfs:comment xml:lang="en">Low-connectivity phenotype (deg &lt; 4) retained after hub pruning to discriminate differential conditions.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://purl.obolibrary.org/obo/HP_0002360">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:isDefinedBy rdf:resource="http://purl.obolibrary.org/obo/hp.owl"/>
+        <rdfs:label xml:lang="en">Reduced sleep need (HP:0002360)</rdfs:label>
+        <rdfs:comment xml:lang="en">Decreased need for sleep without daytime fatigue, discriminating hypomanic spectrum from unipolar depression.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#HP_NocturnalHyperarousal">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:label xml:lang="en">Nocturnal Hyperarousal</rdfs:label>
+        <rdfs:comment xml:lang="en">Autonomic hypervigilance and startle reactivity proxy for masked PTSD.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://purl.obolibrary.org/obo/OAE_0000419">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:isDefinedBy rdf:resource="http://purl.obolibrary.org/obo/oae.owl"/>
+        <rdfs:label xml:lang="en">Akathisia AE (OAE:0000419)</rdfs:label>
+        <rdfs:comment xml:lang="en">SSRI-induced inner restlessness and motor agitation mimicking worsening anxiety or depression.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#NonSpecificInsomniaHub">
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+        <rdfs:label xml:lang="en">Non-Specific Insomnia Hub</rdfs:label>
+        <rdfs:comment xml:lang="en">High-degree overlapping sleep complaint (deg &gt;= 4) pruned to prevent noisy screening.</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem">
+        <rdfs:label xml:lang="en">Validated Inquiry Item</rdfs:label>
+        <rdfs:comment xml:lang="en">Atomic question item from a validated clinical instrument (LOINC/IAO Information Content Entity).</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#SafeTraumaInformedInquiryItem">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasSensitivityTier"/>
+                        <owl:someValuesFrom>
+                            <rdfs:Datatype>
+                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                                <owl:withRestrictions rdf:parseType="Collection">
+                                    <rdf:Description>
+                                        <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</xsd:maxInclusive>
+                                    </rdf:Description>
+                                </owl:withRestrictions>
+                            </rdfs:Datatype>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <rdfs:label xml:lang="en">Safe Trauma-Informed Inquiry Item</rdfs:label>
+        <rdfs:comment xml:lang="en">Inquiry item guaranteed under Open World Assumption to have sensitivity tier &lt;= 2, excluding Tier 3 trauma triggers.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Top-Level Disjointness Axioms -->
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#Medication"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#ClinicalOutcome"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#AdherenceStatus"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#ClinicalPhenotype"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#Condition"/>
+            <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        </owl:members>
+    </rdf:Description>
+
+    <!-- =======================================================================
+         DL-SAFE SWRL RULE (BUILT-IN FREE FOR HERMIT COMPATIBILITY)
+         EligibleTriagePatient(?p) ^ presentsPhenotype(?p, ?ph) ^
+         SpecificDifferentialPhenotype(?ph) ^ SafeTraumaInformedInquiryItem(?q) ^
+         iao_evaluates(?q, ?ph) -> recommendsInquiry(?p, ?q)
+         ======================================================================= -->
+
+    <swrl:Variable rdf:about="http://uvic.ca/hinf572/clinicue-triage#p"/>
+    <swrl:Variable rdf:about="http://uvic.ca/hinf572/clinicue-triage#ph"/>
+    <swrl:Variable rdf:about="http://uvic.ca/hinf572/clinicue-triage#q"/>
+
+    <swrl:Imp>
+        <swrl:body>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:ClassAtom>
+                        <swrl:classPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#EligibleTriagePatient"/>
+                        <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#p"/>
+                    </swrl:ClassAtom>
+                </rdf:first>
+                <rdf:rest>
+                    <swrl:AtomList>
+                        <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                                <swrl:propertyPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#presentsPhenotype"/>
+                                <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#p"/>
+                                <swrl:argument2 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ph"/>
+                            </swrl:IndividualPropertyAtom>
+                        </rdf:first>
+                        <rdf:rest>
+                            <swrl:AtomList>
+                                <rdf:first>
+                                    <swrl:ClassAtom>
+                                        <swrl:classPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SpecificDifferentialPhenotype"/>
+                                        <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ph"/>
+                                    </swrl:ClassAtom>
+                                </rdf:first>
+                                <rdf:rest>
+                                    <swrl:AtomList>
+                                        <rdf:first>
+                                            <swrl:ClassAtom>
+                                                <swrl:classPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#SafeTraumaInformedInquiryItem"/>
+                                                <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#q"/>
+                                            </swrl:ClassAtom>
+                                        </rdf:first>
+                                        <rdf:rest>
+                                            <swrl:AtomList>
+                                                <rdf:first>
+                                                    <swrl:IndividualPropertyAtom>
+                                                        <swrl:propertyPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#iao_evaluates"/>
+                                                        <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#q"/>
+                                                        <swrl:argument2 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ph"/>
+                                                    </swrl:IndividualPropertyAtom>
+                                                </rdf:first>
+                                                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                            </swrl:AtomList>
+                                        </rdf:rest>
+                                    </swrl:AtomList>
+                                </rdf:rest>
+                            </swrl:AtomList>
+                        </rdf:rest>
+                    </swrl:AtomList>
+                </rdf:rest>
+            </swrl:AtomList>
+        </swrl:body>
+        <swrl:head>
+            <swrl:AtomList>
+                <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                        <swrl:propertyPredicate rdf:resource="http://uvic.ca/hinf572/clinicue-triage#recommendsInquiry"/>
+                        <swrl:argument1 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#p"/>
+                        <swrl:argument2 rdf:resource="http://uvic.ca/hinf572/clinicue-triage#q"/>
+                    </swrl:IndividualPropertyAtom>
+                </rdf:first>
+                <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+        </swrl:head>
+    </swrl:Imp>
+
+    <!-- =======================================================================
+         ABOX INDIVIDUALS: 4-BRANCH SYNTHETIC BENCHMARK (PROFILES A-D)
+         ======================================================================= -->
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Adherent_Verified">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#ConfirmedAdherent"/>
+        <rdfs:label xml:lang="en">Verified Adherent Status</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Outcome_Inadequate">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InadequateResponse"/>
+        <rdfs:label xml:lang="en">Inadequate SSRI Response (&lt;25% PHQ-9 drop)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#DOID_BipolarII_Inst">
+        <rdf:type rdf:resource="http://purl.obolibrary.org/obo/DOID_3312"/>
+        <rdfs:label xml:lang="en">Bipolar II Disorder Differential</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#DOID_PTSD_Inst">
+        <rdf:type rdf:resource="http://purl.obolibrary.org/obo/DOID_2055"/>
+        <rdfs:label xml:lang="en">Masked PTSD Differential</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#DOID_MDD_Inst">
+        <rdf:type rdf:resource="http://purl.obolibrary.org/obo/DOID_1596"/>
+        <rdfs:label xml:lang="en">True Unipolar TRD Branch</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Phenotypes -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Pheno_ReducedSleepNeed">
+        <rdf:type rdf:resource="http://purl.obolibrary.org/obo/HP_0002360"/>
+        <indicatesCondition rdf:resource="http://uvic.ca/hinf572/clinicue-triage#DOID_BipolarII_Inst"/>
+        <hasSymptomDegree rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasSymptomDegree>
+        <rdfs:label xml:lang="en">Reduced Sleep Need Phenotype (deg=2)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#HP_NocturnalHyperarousal"/>
+        <indicatesCondition rdf:resource="http://uvic.ca/hinf572/clinicue-triage#DOID_PTSD_Inst"/>
+        <hasSymptomDegree rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasSymptomDegree>
+        <rdfs:label xml:lang="en">Nocturnal Hyperarousal Phenotype (deg=2)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Pheno_Akathisia">
+        <rdf:type rdf:resource="http://purl.obolibrary.org/obo/OAE_0000419"/>
+        <hasSymptomDegree rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasSymptomDegree>
+        <rdfs:label xml:lang="en">SSRI-Induced Akathisia Phenotype (deg=1)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Pheno_InsomniaHub">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#NonSpecificInsomniaHub"/>
+        <hasSymptomDegree rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</hasSymptomDegree>
+        <rdfs:label xml:lang="en">Non-Specific Insomnia Hub (deg=6, pruned)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- Validated Inquiry Items -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#LOINC_75282_4_MDQ">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_ReducedSleepNeed"/>
+        <hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasSensitivityTier>
+        <rdfs:label xml:lang="en">LOINC 75282-4 (MDQ Decreased Sleep Need, Tier 2)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#LOINC_75277_4_PCL5_AutonomicSleep">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd"/>
+        <hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasSensitivityTier>
+        <rdfs:label xml:lang="en">LOINC 75277-4 (PCL-5 Autonomic Hypervigilance Proxy, Tier 1)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#LOINC_PCL5_CriterionA_TraumaRecall_BLOCKED">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd"/>
+        <hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</hasSensitivityTier>
+        <rdfs:label xml:lang="en">PCL-5 Criterion A Direct Trauma Recall (Tier 3 - Blocked)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#BARS_Restlessness_Item">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_Akathisia"/>
+        <hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasSensitivityTier>
+        <rdfs:label xml:lang="en">BARS Objective/Subjective Restlessness Item (Tier 1)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#LOINC_InsomniaHub_Item">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+        <iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_InsomniaHub"/>
+        <hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasSensitivityTier>
+        <rdfs:label xml:lang="en">Generic Insomnia Probe (Pruned by Hub Filter)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- PROFILE A: Sertraline 6w -> Bipolar II -> LOINC 75282-4 -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Med_Sertraline_A">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Sertraline"/>
+        <rdfs:label xml:lang="en">Sertraline Prescription A</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Episode_A">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <prescribesMedication rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Med_Sertraline_A"/>
+        <hasClinicalOutcome rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Outcome_Inadequate"/>
+        <hasAdherence rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Adherent_Verified"/>
+        <hasDurationWeeks rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</hasDurationWeeks>
+        <rdfs:label xml:lang="en">Treatment Episode A (Sertraline, 6w)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient_A">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <undergoesTreatment rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Episode_A"/>
+        <presentsPhenotype rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_ReducedSleepNeed"/>
+        <presentsPhenotype rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_InsomniaHub"/>
+        <rdfs:label xml:lang="en">Profile A Patient (Bipolar II Branch)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- PROFILE B: Escitalopram 8w -> PTSD Proxy -> LOINC 75277-4 -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Med_Escitalopram_B">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Escitalopram"/>
+        <rdfs:label xml:lang="en">Escitalopram Prescription B</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Episode_B">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <prescribesMedication rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Med_Escitalopram_B"/>
+        <hasClinicalOutcome rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Outcome_Inadequate"/>
+        <hasAdherence rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Adherent_Verified"/>
+        <hasDurationWeeks rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</hasDurationWeeks>
+        <rdfs:label xml:lang="en">Treatment Episode B (Escitalopram, 8w)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient_B">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <undergoesTreatment rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Episode_B"/>
+        <presentsPhenotype rdf:resource="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd"/>
+        <rdfs:label xml:lang="en">Profile B Patient (PTSD Proxy Branch)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- PROFILE C: Fluoxetine 5w -> Akathisia -> BARS Items -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Med_Fluoxetine_C">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Fluoxetine"/>
+        <rdfs:label xml:lang="en">Fluoxetine Prescription C</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Episode_C">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <prescribesMedication rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Med_Fluoxetine_C"/>
+        <hasClinicalOutcome rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Outcome_Inadequate"/>
+        <hasAdherence rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Adherent_Verified"/>
+        <hasDurationWeeks rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasDurationWeeks>
+        <rdfs:label xml:lang="en">Treatment Episode C (Fluoxetine, 5w)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient_C">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <undergoesTreatment rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Episode_C"/>
+        <presentsPhenotype rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Pheno_Akathisia"/>
+        <rdfs:label xml:lang="en">Profile C Patient (SSRI Akathisia Branch)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- PROFILE D: Citalopram 6w -> True TRD -> Null Set -->
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Med_Citalopram_D">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#RxNorm_Citalopram"/>
+        <rdfs:label xml:lang="en">Citalopram Prescription D</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Episode_D">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+        <prescribesMedication rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Med_Citalopram_D"/>
+        <hasClinicalOutcome rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Outcome_Inadequate"/>
+        <hasAdherence rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Adherent_Verified"/>
+        <hasDurationWeeks rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">6</hasDurationWeeks>
+        <rdfs:label xml:lang="en">Treatment Episode D (Citalopram, 6w)</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#Patient_D">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Patient"/>
+        <undergoesTreatment rdf:resource="http://uvic.ca/hinf572/clinicue-triage#Episode_D"/>
+        <rdfs:label xml:lang="en">Profile D Patient (True Unipolar TRD Branch)</rdfs:label>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

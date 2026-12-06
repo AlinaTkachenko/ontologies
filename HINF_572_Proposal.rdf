@@ -11,7 +11,8 @@
      xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
      xmlns:skos="http://www.w3.org/2004/02/skos/core#"
      xmlns:terms="http://purl.org/dc/terms/"
-     xmlns:oboInOwl="http://www.geneontology.org/formats/oboInOwl#">
+     xmlns:oboInOwl="http://www.geneontology.org/formats/oboInOwl#"
+     xmlns:clinicue-triage="http://uvic.ca/hinf572/clinicue-triage#">
     <owl:Ontology rdf:about="http://uvic.ca/hinf572/clinicue-triage">
         <owl:versionIRI rdf:resource="http://uvic.ca/hinf572/clinicue-triage"/>
         <owl:imports rdf:resource="http://purl.obolibrary.org/obo/doid/releases/2026-09-30/doid.owl"/>
@@ -329,26 +330,6 @@ Patient
     <!-- http://uvic.ca/hinf572/clinicue-triage#InquiryItem -->
 
     <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem">
-        <owl:equivalentClass>
-            <owl:Class>
-                <owl:intersectionOf rdf:parseType="Collection">
-                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
-                    <owl:Restriction>
-                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasSensitivityTier"/>
-                        <owl:someValuesFrom>
-                            <rdfs:Datatype>
-                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
-                                <owl:withRestrictions rdf:parseType="Collection">
-                                    <rdf:Description>
-                                        <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</xsd:maxInclusive>
-                                    </rdf:Description>
-                                </owl:withRestrictions>
-                            </rdfs:Datatype>
-                        </owl:someValuesFrom>
-                    </owl:Restriction>
-                </owl:intersectionOf>
-            </owl:Class>
-        </owl:equivalentClass>
         <rdfs:comment>SafeTraumaInformedInquiryItem ≡ InquiryItem ⊓ ∃hasSensitivityTier.(≤ 2)</rdfs:comment>
     </owl:Class>
     
@@ -417,6 +398,26 @@ Patient
     <!-- http://uvic.ca/hinf572/clinicue-triage#SafeTraumaInformedInquiryItem -->
 
     <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#SafeTraumaInformedInquiryItem">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://uvic.ca/hinf572/clinicue-triage#hasSensitivityTier"/>
+                        <owl:someValuesFrom>
+                            <rdfs:Datatype>
+                                <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+                                <owl:withRestrictions rdf:parseType="Collection">
+                                    <rdf:Description>
+                                        <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</xsd:maxInclusive>
+                                    </rdf:Description>
+                                </owl:withRestrictions>
+                            </rdfs:Datatype>
+                        </owl:someValuesFrom>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
         <rdfs:subClassOf rdf:resource="http://uvic.ca/hinf572/clinicue-triage#InquiryItem"/>
     </owl:Class>
     
@@ -425,6 +426,42 @@ Patient
     <!-- http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode -->
 
     <owl:Class rdf:about="http://uvic.ca/hinf572/clinicue-triage#TreatmentEpisode"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://uvic.ca/hinf572/clinicue-triage#LOINC_75277_4_PCL5_AutonomicSleep -->
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#LOINC_75277_4_PCL5_AutonomicSleep">
+        <clinicue-triage:iao_evaluates rdf:resource="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd"/>
+        <clinicue-triage:hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</clinicue-triage:hasSensitivityTier>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd -->
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#pheno_nocturnal_arousal_ptsd">
+        <rdf:type rdf:resource="http://uvic.ca/hinf572/clinicue-triage#HP_NocturnalHyperarousal"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://uvic.ca/hinf572/clinicue-triage#clinicue:LOINC_PCL5_CriterionA_TraumaRecall_BLOCKED -->
+
+    <owl:NamedIndividual rdf:about="http://uvic.ca/hinf572/clinicue-triage#clinicue:LOINC_PCL5_CriterionA_TraumaRecall_BLOCKED">
+        <clinicue-triage:hasSensitivityTier rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">3</clinicue-triage:hasSensitivityTier>
+    </owl:NamedIndividual>
 </rdf:RDF>
 
 
